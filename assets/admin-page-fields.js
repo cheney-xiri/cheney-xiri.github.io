@@ -8,9 +8,21 @@
  function mount(host,ctx){
   const intro=el('p','正在读取本章内容…','field-help'),tools=el('div',undefined,'site-tools'),search=field(tools,'查找本页内容','','search'),type=el('select');type.setAttribute('aria-label','编辑内容类型');for(const[k,label]of Object.entries({all:'文字、图片与音视频',text:'文字',image:'图片',video:'视频与音频',link:'链接'})){const o=el('option',label);o.value=k;type.append(o);}tools.append(type,button('重新读取本页',()=>refresh()));
   const list=el('div',undefined,'chapter-field-list'),paging=el('div',undefined,'site-tools'),uploads=el('section',undefined,'chapter-upload-section');uploads.append(el('h3','给本页添加图片与视频'),el('p','可一次选择多个文件；上传完成后还需发布此页。图片会压缩处理，视频单个不超过 20 MB。','field-help'));host.append(intro,tools,list,paging,uploads);let items=[],page=0;
+  const mediaDestination=el('label','添加到模块'),mediaSelect=el('select'),uploadQueue=el('div');
+  mediaDestination.hidden=true;
+  mediaDestination.append(mediaSelect);
+  uploads.append(mediaDestination,uploadQueue);
+  mediaSelect.addEventListener('change',()=>{uploadQueue.hidden=!mediaSelect.value;});
   const safe=n=>n&&!n.closest('script,style,head,textarea,input,select,iframe,[data-cms-block]');
   function refresh(){
    const root=ctx.root();if(!root){intro.textContent='本页内容尚未就绪，请稍后重新读取。';return;}items=[];
+   const destinations=[...root.querySelectorAll('[id][data-media-target]')];
+   const previousDestination=mediaSelect.value;
+   mediaDestination.hidden=destinations.length===0;
+   mediaSelect.replaceChildren(new Option('请选择赛事与模块',''));
+   for(const destination of destinations) mediaSelect.add(new Option(destination.dataset.mediaTarget,pathOf(destination)));
+   if(destinations.some(destination=>pathOf(destination)===previousDestination)) mediaSelect.value=previousDestination;
+   uploadQueue.hidden=!mediaDestination.hidden&&!mediaSelect.value;
    const nodes=[root,...root.querySelectorAll('h1,h2,h3,h4,h5,p,blockquote,figcaption,dt,dd,li,span,a,strong,em,small,img,video,audio')];
    for(const n of nodes){if(!safe(n))continue;const selector=pathOf(n),tag=n.tagName;
     if(tag==='IMG'){items.push({type:'image',selector,original:n.getAttribute('src')||'',value:n.getAttribute('src')||'',alt:n.alt||'',fit:n.style.objectFit||'cover',node:n,label:n.alt||'图片'});continue;}
@@ -31,7 +43,34 @@
    });if(!filtered.length)list.append(el('p','没有匹配内容。可以切换页面或清空筛选。','field-help'));const prev=button('上一组',()=>{page--;draw();}),next=button('下一组',()=>{page++;draw();});prev.disabled=page===0;next.disabled=(page+1)*20>=filtered.length;paging.append(prev,el('span',filtered.length+' 项 · 第 '+(page+1)+' / '+Math.max(1,Math.ceil(filtered.length/20))+' 组'),next);
   }
   search.oninput=type.onchange=()=>{page=0;draw();};
-  window.CHENEY_BATCH_UPLOAD.mount(uploads,{label:'批量添加本页图片与视频',accept:'image/png,image/jpeg,image/webp,video/mp4,video/webm',remaining:()=>Math.max(0,Math.min(60,500-ctx.record().patches.length)),upload:async file=>{if(file.type.startsWith('image/'))return ctx.uploadImage(file);if(!['video/mp4','video/webm'].includes(file.type))throw new Error('请选择常见图片或 MP4 / WebM 视频');if(file.size>20*1024*1024)throw new Error('视频超过 20 MB');return ctx.api('/api/admin/media',{method:'POST',headers:{'Content-Type':file.type},body:file});},onItem:(result,file)=>{const root=ctx.root();if(!root)throw new Error('页面尚未就绪，请重新读取');const anchor=ctx.anchor(root);ctx.put({id:crypto.randomUUID(),type:'block',selector:pathOf(anchor),format:file.type.startsWith('video/')?'video':'image',title:'',caption:'',alt:file.name,value:result.url,position:'beforeend'},{deferPreview:true});},onBusy:busy=>ctx.onBusy?.(busy),onComplete:({succeeded,failed})=>{ctx.preview();ctx.status(succeeded+' 项影像已加入预览'+(failed?'，'+failed+' 项失败，可重试。':'，请发布此页。'),!!failed);}});
+  window.CHENEY_BATCH_UPLOAD.mount(uploadQueue,{
+   label:'批量添加本页图片与视频',
+   accept:'image/png,image/jpeg,image/webp,video/mp4,video/webm',
+   remaining:()=>Math.max(0,Math.min(60,500-ctx.record().patches.length)),
+   upload:async file=>{
+    if(file.type.startsWith('image/'))return ctx.uploadImage(file);
+    if(!['video/mp4','video/webm'].includes(file.type))throw new Error('请选择常见图片或 MP4 / WebM 视频');
+    if(file.size>20*1024*1024)throw new Error('视频超过 20 MB');
+    return ctx.api('/api/admin/media',{method:'POST',headers:{'Content-Type':file.type},body:file});
+   },
+   onItem:(result,file)=>{
+    const root=ctx.root();
+    if(!root)throw new Error('页面尚未就绪，请重新读取');
+    const destination=mediaDestination.hidden?'':mediaSelect.value;
+    if(!mediaDestination.hidden&&!destination)throw new Error('请选择要补充影像的模块');
+    const selector=destination||pathOf(ctx.anchor(root));
+    ctx.put({id:crypto.randomUUID(),type:'block',selector,format:file.type.startsWith('video/')?'video':'image',title:'',caption:'',alt:file.name,value:result.url,position:'beforeend',...(destination?{layout:'gallery',previewCount:3}:{})},{deferPreview:true});
+   },
+   onBusy:busy=>{mediaSelect.disabled=busy;ctx.onBusy?.(busy);},
+   onComplete:({succeeded,failed})=>{
+    ctx.preview();
+    if(succeeded&&!mediaDestination.hidden&&mediaSelect.value){
+     const destination=ctx.root()?.querySelector(mediaSelect.value);
+     for(let detail=destination?.closest('details');detail;detail=detail.parentElement?.closest('details'))detail.open=true;
+    }
+    ctx.status(succeeded+' 项影像已加入预览'+(failed?'，'+failed+' 项失败，可重试。':'，请发布此页。'),!!failed);
+   }
+  });
   return {refresh,reset(){items=[];list.replaceChildren();intro.textContent='正在读取本页内容…';}};
  }
  window.CHENEY_PAGE_FIELDS={mount};
