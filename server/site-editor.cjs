@@ -24,7 +24,7 @@ function catalog(root, files) {
       try{const url=new URL(match[1].replace(/&amp;/g,'&'),'https://site.local/'+page.path);if(url.origin!=='https://site.local')continue;['v','writing','fit','ink'].forEach(k=>url.searchParams.delete(k));url.searchParams.sort();const key=url.pathname.slice(1)+(url.searchParams.size?'?'+url.searchParams:'');const base=pages.find(x=>x.path===url.pathname.slice(1));if(base&&url.searchParams.size&&!known.has(key)){known.add(key);pages.push({...base,path:key,title:match[1].includes('topic=')?'志趣 · '+url.searchParams.get('topic'):base.title+' · '+[...url.searchParams.values()].join(' / ')});}}catch{}
     }
   }
-  const pastimes=path.join(root,'assets/pastimes.json');if(fs.existsSync(pastimes))for(const t of JSON.parse(fs.readFileSync(pastimes,'utf8')).topics||[]){const key='pastimes/detail.html?topic='+encodeURIComponent(t.id),existing=pages.find(x=>x.path===key);if(existing)existing.title='志趣 · '+t.name;else if(known.has('pastimes/detail.html'))pages.push({path:key,title:'志趣 · '+t.name,group:'pastimes'});}
+  const pastimes=path.join(root,'assets/pastimes.json');if(fs.existsSync(pastimes))for(const t of JSON.parse(fs.readFileSync(pastimes,'utf8')).topics||[]){const key=t.href||'pastimes/detail.html?topic='+encodeURIComponent(t.id),existing=pages.find(x=>x.path===key);if(existing)existing.title='志趣 · '+t.name;else if(known.has('pastimes/detail.html'))pages.push({path:key,title:'志趣 · '+t.name,group:'pastimes'});}
   return {groups,pages,media,chapters,sources:sources.filter(x=>fs.existsSync(path.join(root,x.path)))};
 }
 const clean = value=>String(value??'').slice(0,65000);

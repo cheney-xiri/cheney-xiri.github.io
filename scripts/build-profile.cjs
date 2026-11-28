@@ -23,7 +23,7 @@ const thumbByHref={
  'pastimes/games.html':'assets/pastime-images/games.webp',
  'pastimes/anime.html':'assets/pastime-images/anime.webp',
  'travels/index.html':'assets/pastime-images/travel.webp',
- 'pastimes/detail.html?topic=editing':'assets/pastime-images/editing.webp',
+ 'pastimes/motorcycle.html':'assets/pastime-images/motorcycle.jpg',
  'craft/go.html':'assets/craft-go.webp',
  'craft/photography.html':'assets/craft-photography.webp',
  'writing/lines.html':'assets/craft-poetry.webp',

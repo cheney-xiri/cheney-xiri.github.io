@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   const topicId = new URLSearchParams(location.search).get('topic');
+  if (topicId === 'editing') { location.replace('../index.html#pastimes'); return; }
+  if (topicId === 'motorcycle') { location.replace('motorcycle.html'); return; }
   if (topicId === 'physics') { location.replace('physics.html'); return; }
   if (topicId === 'reading') { location.replace('../books.html'); return; }
   if (topicId === 'travel') { location.replace('../index.html#travels'); return; }
