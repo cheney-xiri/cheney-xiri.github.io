@@ -18,6 +18,8 @@
 
     const modules = [...race.querySelectorAll('.race-module')];
     const list = race.querySelector('.race-modules');
+    const dossier = list.querySelector('.rider-dossier');
+    const riderModules = new Set(dossier?.querySelectorAll('.race-module') || []);
     const chooser = document.createElement('div');
     chooser.className = 'module-chooser';
     const select = document.createElement('select');
@@ -30,32 +32,45 @@
     const reading = document.createElement('div');
     reading.className = 'race-reading';
     const links = modules.map(module => {
-      const title = module.querySelector('.module-summary strong').textContent;
+      const title = module.dataset.navTitle || module.querySelector('.module-summary strong').textContent;
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = title;
       button.setAttribute('aria-controls', module.id);
-      if (module.classList.contains('race-module--93')) button.className = 'subject-93';
       button.addEventListener('click', () => { module.open = true; update(); });
-      select.add(new Option(title, module.id));
-      desktop.append(button);
+      if (riderModules.has(module)) {
+        dossier.append(button);
+      } else {
+        select.add(new Option(title, module.id));
+        desktop.append(button);
+      }
       reading.append(module);
       return [module, button];
     });
+    if (dossier) {
+      chooser.classList.add('with-dossier');
+      chooser.append(dossier);
+    }
     list.replaceChildren(chooser, reading);
     select.addEventListener('change', () => {
       document.getElementById(select.value).open = true;
       update();
     });
+    let previousModule;
     function update() {
       const active = modules.find(module => module.open);
-      if (active) select.value = active.id;
+      if (active) {
+        if (dossier && active !== previousModule) dossier.open = riderModules.has(active);
+        previousModule = active;
+        select.value = active.id;
+      }
       for (const [module, button] of links) button.setAttribute('aria-pressed', String(module.open));
       tab.setAttribute('aria-pressed', String(race.open));
     }
     tab.addEventListener('click', () => {
       race.open = true;
       modules[0].open = true;
+      if (dossier) dossier.open = false;
       update();
     });
     race.addEventListener('toggle', () => {
