@@ -8,7 +8,8 @@
   try{choice=localStorage.getItem(choiceKey);}catch{return;}
   const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
   const box=node('aside','');box.className='visit-choice';box.setAttribute('aria-label','访问统计设置');
-  const toggle=node('button','统计设置');toggle.type='button';toggle.className='visit-preferences';
+  box.hidden=true;
+  const toggle=node('button','隐私设置');toggle.type='button';toggle.className='visit-preferences';
   document.body.append(box,toggle);
   let active=false,session,view,start,events,seq,elapsed,lastTick,timer,pending;
   function preferences(){
@@ -66,5 +67,5 @@
   document.addEventListener('change',e=>{if(e.target.matches('.module-chooser select'))record('topic');},true);
   for(const kind of ['play','pause'])document.addEventListener(kind,e=>{if(e.target.matches('audio,video'))record(kind);},true);
   window.addEventListener('storage',e=>{if(e.key===choiceKey||e.key===null){if(e.newValue==='yes')begin();else stop();close();}});
-  if(choice==='yes'){begin();close();}else if(choice==='no')close();else preferences();
+  if(choice==='yes')begin();
 })();
