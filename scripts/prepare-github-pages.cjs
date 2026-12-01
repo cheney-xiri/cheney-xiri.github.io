@@ -10,6 +10,7 @@ const output = path.join(root, 'dist');
 const folders = ['about', 'admin', 'craft', 'figures', 'writing', 'works', 'interaction', 'journey', 'travels', 'pastimes', 'assets'];
 const rootFiles = ['index.html', 'books.html', 'henan.html', 'poems.json', 'admire-dark.png', 'hero-night.png', 'interaction-desktop.png', 'mobile-hero-final.png'];
 const { withEntryDesign } = require('../server/entry-design.cjs');
+const visitPages = require('../services/interaction/visit-pages.json');
 const files = [];
 const serviceConfig=JSON.parse(fs.readFileSync(path.join(root,'assets/interaction-service.json'),'utf8'));
 let serviceOrigin='';if(serviceConfig.url){const u=new URL(serviceConfig.url);if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw new Error('Invalid interaction service origin');serviceOrigin=' '+u.origin;}
@@ -49,6 +50,9 @@ try {
         }
         content = content.replace(/(<head[^>]*>)/i, '$1<script src="/assets/mobile-navigation.js?v=20261031-02" defer></script>');
         content = withEntryDesign(file, content);
+        if(serviceOrigin && Object.hasOwn(visitPages,file)){
+          content=content.replace('</head>','<link rel="stylesheet" href="/assets/visit-metrics.css?v=1"><script defer src="/assets/visit-metrics.js?v=1" data-page="'+file+'" data-endpoint="'+serviceOrigin.trim()+'/visit-event"></script></head>');
+        }
         const fontLinks = [];
         content = content.replace(/<link\b[^>]*href=["']https:\/\/fonts\.googleapis\.com\/css2\?[^"']+["'][^>]*>/gi, match => {
           const href = match.match(/href=["']([^"']+)["']/i)?.[1];

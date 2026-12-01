@@ -4,9 +4,9 @@ import {createEdgeHandler} from './edge-runtime.mjs';
 const routes=new Map([
  ['/api/health',['GET']],['/api/messages',['GET','POST']],
  ['/api/admin/login',['POST']],['/api/admin/logout',['POST']],
- ['/api/admin/messages',['GET']],['/api/owner/delete',['POST']]
+ ['/api/admin/messages',['GET']],['/api/admin/visits',['GET']],['/api/owner/delete',['POST']]
 ]);
-export function createInteractionGateway(kv,password,{allowedOrigins=['https://cheney-xiri.github.io','https://cheney-xiri.pages.dev']}={}){
+export function createInteractionGateway(kv,password,{allowedOrigins=['https://cheney-xiri.github.io','https://cheney-xiri.pages.dev'],readVisits}={}){
  const runtime=createEdgeHandler(kv,{entries:[]},{labels:{},profileFields:{}},password);
  return async(request,{clientIp='anonymous'}={})=>{
   const url=new URL(request.url),origin=request.headers.get('Origin'),allowed=origin===url.origin||allowedOrigins.includes(origin);
@@ -27,6 +27,12 @@ export function createInteractionGateway(kv,password,{allowedOrigins=['https://c
   const forwarded=new Headers(request.headers);forwarded.delete('Origin');forwarded.delete('Cookie');forwarded.delete('Authorization');
   const token=/^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('Authorization')||'')?.[1];
   if(token)forwarded.set('Cookie','cheney_admin='+token);
+  if(url.pathname==='/api/admin/visits'){
+   const session=await runtime({request:new Request(new URL('/api/admin/session',url),{headers:forwarded}),clientIp});
+   if(!(await session.json()).authenticated)return json({error:'请先验证站主身份'},401);
+   if(!readVisits)return json({error:'访问统计服务未配置'},503);
+   return json({visits:await readVisits()});
+  }
   const response=await runtime({request:new Request(request.url,{method:request.method,headers:forwarded,body:bytes}),clientIp});
   const data=await response.json();
   if(response.ok&&url.pathname==='/api/admin/login'){
