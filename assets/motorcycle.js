@@ -13,6 +13,9 @@
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.textContent = race.dataset.raceName;
+    const discipline = document.createElement('small');
+    discipline.textContent = race.dataset.discipline;
+    tab.append(discipline);
     tab.setAttribute('aria-controls', race.id);
     raceNav.append(tab);
 
@@ -24,6 +27,11 @@
     chooser.className = 'module-chooser';
     const select = document.createElement('select');
     select.setAttribute('aria-label', '选择专题');
+    if (dossier) {
+      const directory = new Option('赛事目录', '');
+      directory.disabled = true;
+      select.add(directory);
+    }
     const desktop = document.createElement('div');
     desktop.className = 'module-nav';
     desktop.setAttribute('role', 'group');
@@ -62,7 +70,7 @@
       if (active) {
         if (dossier && active !== previousModule) dossier.open = riderModules.has(active);
         previousModule = active;
-        select.value = active.id;
+        select.value = riderModules.has(active) ? '' : active.id;
       }
       for (const [module, button] of links) button.setAttribute('aria-pressed', String(module.open));
       tab.setAttribute('aria-pressed', String(race.open));
