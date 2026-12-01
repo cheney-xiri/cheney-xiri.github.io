@@ -3,11 +3,11 @@
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const channels=[{kind:'wall',name:'题壁',note:'公开评论',path:'wall.html'},{kind:'ally',name:'结盟',note:'公开评论',path:'ally.html'},{kind:'featured',name:'题跋',note:'公开评论',path:'featured.html'},{kind:'letter',name:'尺素',note:'仅我可见'}];
  let dispose=()=>{};
- async function mount(box,ctx){
+ async function mount(box,ctx,initialKind='wall'){
   dispose();box.className='workspace full';const panel=el('section',undefined,'full-panel'),service=window.CHENEY_INTERACTION_SERVICE;box.replaceChildren(panel);
   panel.append(el('h2','评论与尺素'),el('p','三个公开的评论区，一处私人的信箱。点击栏目分别查看和管理。'));
   const tabs=el('nav',undefined,'inbox-channels');tabs.setAttribute('aria-label','互动四个栏目');const stage=el('section',undefined,'inbox-channel-content');panel.append(tabs,stage);
-  let selected='wall',publicRecords={},privateRecords=[],counts={},serial=0,closed=false,loading=false,failures={};
+  let selected=channels.some(c=>c.kind===initialKind)?initialKind:'wall',publicRecords={},privateRecords=[],counts={},serial=0,closed=false,loading=false,failures={};
   const current=()=>!closed&&(!ctx.isCurrent||ctx.isCurrent());
   const channel=()=>channels.find(x=>x.kind===selected);
   const buttons=new Map();
