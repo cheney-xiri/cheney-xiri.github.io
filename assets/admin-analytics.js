@@ -33,7 +33,7 @@
     const pane=element('section');pane.className='analytics-panel full-panel';
     root.replaceChildren(pane);
     let preview=false,selectedSite='全部站点',selectedDevice='全部设备';
-    const toolbar=element('div'), source=element('strong'), list=element('div'),filters=element('div'),summary=element('p');
+    const toolbar=element('div'), source=element('strong'), list=element('div'),filters=element('div'),summary=element('section');
     toolbar.className='analytics-banner';filters.className='analytics-filters';
     const switchMode=action('查看演示',()=>{preview=!preview;draw();});
     const refresh=action('刷新记录',()=>load());toolbar.append(source,refresh,switchMode);
@@ -58,7 +58,24 @@
       switchMode.textContent=preview?'退出演示':'查看演示';
       filters.hidden=!preview&&!loaded;refresh.hidden=preview||!service?.authenticated;refresh.disabled=busy;
       summary.hidden=preview||!loaded||!service?.authenticated||!counts.length;
-      summary.textContent=summary.hidden?'':'今日浏览量（北京时间）　'+counts.map(row=>row.site+' '+row.count+' 次').join('　');
+      summary.replaceChildren();
+      if(!summary.hidden){
+        summary.append(element('h2','今日浏览量（北京时间）'),element('p',counts.map(row=>row.site+' '+row.count+' 次').join('　')));
+        const report=element('details');report.className='analytics-record';
+        report.append(element('summary','查看设备、停留时长和页面流向'));
+        for(const row of counts){
+          report.append(element('h3',row.site));
+          for(const [label,items,empty] of [
+            ['设备类别',row.devices,'暂无设备样本'],
+            ['首次转入后台前的停留',row.stays,'暂无停留样本'],
+            ['常见页面流向',row.movements,'暂无达到 5 次的站内流向']
+          ]){
+            const shown=(items||[]).filter(item=>item.count>0);
+            report.append(element('p',label+' · '+(shown.length?shown.map(item=>item.label+' '+item.count+' 次').join('　'):empty)));
+          }
+        }
+        summary.append(report);
+      }
       list.replaceChildren();
       if(!preview&&!service?.authenticated){
         const form=element('form'),label=element('label','验证站主身份'),input=element('input'),button=element('button','解锁访问记录');

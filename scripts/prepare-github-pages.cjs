@@ -51,7 +51,7 @@ try {
         content = content.replace(/(<head[^>]*>)/i, '$1<script src="/assets/mobile-navigation.js?v=20261031-02" defer></script>');
         content = withEntryDesign(file, content);
         if(serviceOrigin && Object.hasOwn(visitPages,file)){
-          content=content.replace('</head>','<script defer src="/assets/visit-metrics.js?v=4" data-endpoint="'+serviceOrigin.trim()+'/visit-event"></script></head>');
+          content=content.replace('</head>','<script defer src="/assets/visit-metrics.js?v=5" data-endpoint="'+serviceOrigin.trim()+'/visit-event"></script></head>');
         }
         const fontLinks = [];
         content = content.replace(/<link\b[^>]*href=["']https:\/\/fonts\.googleapis\.com\/css2\?[^"']+["'][^>]*>/gi, match => {

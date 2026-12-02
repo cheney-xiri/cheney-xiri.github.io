@@ -7,8 +7,8 @@ export default async(request)=>{
   if(request.method!=='POST')return new Response(null,{status:405,headers});
   if(!request.headers.get('content-type')?.startsWith('text/plain'))return new Response(null,{status:415,headers});
   if(Number(request.headers.get('content-length'))>64)return new Response(null,{status:413,headers});
-  if(await request.text()!=='count')return new Response(null,{status:400,headers});
-  const ok=await countVisit(getStore({name:'cheney-visits',consistency:'strong'}),origin);
+  const body=await request.text();if(body.length>64)return new Response(null,{status:413,headers});
+  const ok=await countVisit(getStore({name:'cheney-visits',consistency:'strong'}),origin,Date.now(),body);
   return new Response(null,{status:ok?204:400,headers});
 };
 export const config={path:'/visit-event',rateLimit:{windowLimit:90,windowSize:60,aggregateBy:['ip']}};

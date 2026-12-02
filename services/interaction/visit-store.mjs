@@ -6,18 +6,50 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
 export const sites=new Map([['https://cheney-xiri.github.io','主站'],['https://cheney-xiri.pages.dev','备用站']]);
 const dateKey=now=>new Date(now+8*3600000).toISOString().slice(0,10);
 const countKey=(host,now)=>'count/'+dateKey(now)+'/'+new URL(host).hostname;
-export async function countVisit(store,origin,now=Date.now()){
+const devices={mobile:'手机',tablet:'平板',desktop:'电脑'};
+const stays={short:'不足 10 秒',medium:'10–29 秒',long:'30–59 秒',minute:'至少 1 分钟'};
+const sections={home:'首页',about:'关于我',craft:'技艺',figures:'仰止',pastimes:'志趣',works:'作品',writing:'文存',journey:'行旅',travels:'足迹',interaction:'互动',books:'读书'};
+function parseCount(payload){
+  const [kind,a,b,c,...rest]=payload.split(':');
+  if(payload==='count')return {open:true};
+  if(kind==='stay'&&Object.hasOwn(stays,a)&&b===undefined)return {stay:a};
+  if(rest.length||kind!=='open'||!Object.hasOwn(devices,a))return null;
+  if(b===undefined)return {open:true,device:a};
+  if(!Object.hasOwn(sections,b)||!Object.hasOwn(sections,c)||b===c)return null;
+  return {open:true,device:a,flow:b+'>'+c};
+}
+function increment(counts,key){
+  if(key)counts[key]=(counts[key]||0)+1;
+}
+function aggregate(value){
+  if(value&&typeof value==='object')return value;
+  return {count:Number.isSafeInteger(value)?value:0,device:{},stay:{},flow:{}};
+}
+export async function countVisit(store,origin,now=Date.now(),payload='count'){
   if(!sites.has(origin))return false;
+  const event=parseCount(payload);if(!event)return false;
   const key=countKey(origin,now);
   for(let i=0;i<8;i++){
     const old=await store.getWithMetadata(key,{type:'json'});
-    const result=await store.setJSON(key,(old?.data||0)+1,old?{onlyIfMatch:old.etag}:{onlyIfNew:true});
+    const current=aggregate(old?.data);
+    if(event.open)current.count++;
+    increment(current.device,event.device);
+    increment(current.stay,event.stay);
+    increment(current.flow,event.flow);
+    const result=await store.setJSON(key,current,old?{onlyIfMatch:old.etag}:{onlyIfNew:true});
     if(result.modified)return true;
   }
   throw Error('写入冲突');
 }
 export async function todayVisitCounts(store,now=Date.now()){
-  return await Promise.all([...sites].map(async ([host,site])=>({site,count:(await store.get(countKey(host,now),{type:'json'}))||0})));
+  return await Promise.all([...sites].map(async ([host,site])=>{
+    const {count,device,stay,flow}=aggregate(await store.get(countKey(host,now),{type:'json'}));
+    const rows=(counts,labels)=>Object.entries(labels).map(([k,label])=>({label,count:counts[k]||0}));
+    const movements=Object.entries(flow).filter(([,n])=>n>=5).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([pair,count])=>{
+      const [from,to]=pair.split('>');return {label:sections[from]+' → '+sections[to],count};
+    });
+    return {site,count,devices:rows(device,devices),stays:rows(stay,stays),movements};
+  }));
 }
 export function isExpiredVisitKey(key,now=Date.now()){
   const [prefix,date]=key.split('/');
