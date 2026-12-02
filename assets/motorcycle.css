@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   --ink: #163730;
-  --muted: #465c50;
+  --muted: #354e43;
   --seal: #943d2a;
   --line: #52685b55;
   --serif: Georgia, "Songti SC", STSong, SimSun, serif;
@@ -39,18 +39,20 @@ button, select { font: inherit; color: inherit; }
 .race-index { width: min(1050px, calc(100% - 48px)); margin: 0 auto; scroll-margin-top: 8px; }
 .race-tabs {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-bottom: 1px solid var(--line); background: #e4eadedc;
+  border-bottom: 1px solid #52685b45;
+  background: linear-gradient(180deg, rgba(233,239,221,.65), rgba(216,228,211,.52));
 }
 .race-tabs button {
   cursor: pointer; position: relative; border: 0; padding: .85rem .3rem;
-  background: transparent; font: 650 clamp(.95rem, 2vw, 1.5rem)/1.3 var(--serif);
+  background: linear-gradient(135deg,rgba(242,243,222,.34),rgba(215,230,211,.16));
+  font: 650 clamp(.95rem, 2vw, 1.5rem)/1.3 var(--serif);
 }
 .race-tabs small { display: block; color: var(--muted); font: 400 .76rem/1.6 var(--serif); letter-spacing: .09em; }
 .race-tabs button + button::before { content: ""; position: absolute; left: 0; top: 28%; bottom: 28%; border-left: 1px solid var(--line); }
-.race-tabs button[aria-pressed="true"] { color: var(--seal); }
+.race-tabs button[aria-pressed="true"] { color: var(--seal); background: linear-gradient(135deg,rgba(247,237,210,.54),rgba(233,224,194,.28)); }
 .race-tabs button[aria-pressed="true"]::after { content: ""; position: absolute; bottom: -1px; left: 22%; right: 22%; border-bottom: 3px solid var(--seal); }
-.race-tabs button:hover { background: #f4f2df77; }
-.race-event { background: #eef0dfdf; }
+.race-tabs button:is(:hover,:focus-visible) { background: rgba(249,246,228,.34); }
+.race-event { background: rgba(238,240,223,.8); }
 .race-summary, .module-summary, .rider-dossier > summary { padding: .7rem 1rem; cursor: pointer; }
 .race-summary small, .module-summary small { margin-inline-start: .7em; color: var(--muted); }
 .module-heading { display: none; }
@@ -62,11 +64,21 @@ button, select { font: inherit; color: inherit; }
 .has-race-navigation .race-event:not([open]), .has-race-navigation .race-summary,
 .has-race-navigation .module-summary, .has-race-navigation .race-module:not([open]) { display: none; }
 .has-race-navigation .race-event { background: transparent; }
+#motogp { --event-paper:247 243 226; }
+#isle-of-man-tt { --event-paper:228 238 219; }
+#wsbk { --event-paper:229 238 231; }
+#ewc { --event-paper:247 236 209; }
+#mxgp { --event-paper:244 230 206; }
 .has-race-navigation .race-modules {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(185px, 23%); align-items: start;
   column-gap: clamp(20px, 4vw, 60px); padding: clamp(24px, 4vw, 52px) clamp(20px, 4vw, 56px);
-  background: linear-gradient(105deg,#f2f0e2f2 15%,#eef0e0e8 63%,#dbe6d6d9);
-  border-bottom: 1px solid var(--line);
+  background: linear-gradient(105deg,
+    rgba(239,238,219,.68),
+    rgb(var(--event-paper,247 243 226)/.84) 27%,
+    rgb(var(--event-paper,247 243 226)/.81) 64%,
+    rgba(224,235,217,.68));
+  box-shadow: inset 1px 0 #f8f8de38, inset -1px 0 #f8f8de38;
+  border-bottom: 1px solid #52685b3b;
 }
 .race-reading { grid-column: 1; grid-row: 1; min-width: 0; }
 .has-race-navigation .race-notes { padding: 0; }
@@ -95,7 +107,9 @@ button, select { font: inherit; color: inherit; }
 }
 .module-chooser button[aria-pressed="true"] { color: var(--seal); font-weight: bold; }
 .module-chooser button[aria-pressed="true"]::before { content: "◆"; font-size: .56em; margin-right: .55em; vertical-align: middle; }
-.module-chooser button:hover { background: #f7f2df88; }
+.module-chooser button:is(:hover,:focus-visible) {
+  background: linear-gradient(90deg,rgba(252,247,224,.52),transparent);
+}
 .rider-dossier { margin: .6rem 0 0; }
 .rider-dossier > summary { display: flex; align-items: center; gap: .42rem; min-height: 44px; list-style: none; padding: .3rem .1rem; font-size: .88rem; color: #763b29; }
 .rider-dossier > summary::-webkit-details-marker { display: none; }
@@ -118,7 +132,14 @@ button, select { font: inherit; color: inherit; }
   .race-index { width: calc(100% - 20px); }
   .race-tabs button { padding: .65rem .08rem; font-size: clamp(.85rem,3.6vw,1.1rem); }
   .race-tabs small { font-size: .65rem; letter-spacing: 0; }
-  .has-race-navigation .race-modules { display: flex; flex-direction: column; padding: 0 16px 22px; gap: 0; }
+  .has-race-navigation .race-modules {
+    display: flex; flex-direction: column; padding: 0 16px 22px; gap: 0;
+    background: linear-gradient(90deg,
+      rgba(236,239,218,.72),
+      rgb(var(--event-paper,247 243 226)/.85) 24%,
+      rgb(var(--event-paper,247 243 226)/.84) 76%,
+      rgba(232,237,217,.73));
+  }
   .module-chooser { width: 100%; display: flex; flex-wrap: wrap; align-items: start; gap: 0 .75rem; padding: .4rem 0; border: 0; border-bottom: 1px solid var(--line); }
   .module-nav { display: none; }
   .module-chooser select { display: block; flex: 1 1 7rem; min-width: 0; max-width: 100%; min-height: 44px; color: var(--ink); background: transparent; border: 0; font-size: .9rem; }

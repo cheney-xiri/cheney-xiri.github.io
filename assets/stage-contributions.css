@@ -1,10 +1,24 @@
 .stage-guestbook{margin:3rem 0 1rem;border-block:1px solid #70887877;padding:1.5rem 0;color:#253f36}
-.stage-guestbook header p{color:#824932;font-size:.8rem;letter-spacing:.12em}
+.stage-junior .stage-guestbook {--note-paper:234 240 220;--photo-paper:241 237 209;--guest-wash:194 219 193}
+.stage-senior .stage-guestbook {--note-paper:240 231 207;--photo-paper:244 227 207;--guest-wash:223 204 177}
+.stage-university .stage-guestbook {--note-paper:223 237 230;--photo-paper:225 238 234;--guest-wash:180 208 205}
+.stage-guestbook header p{color:var(--stage-accent,#396358);font-size:.8rem;letter-spacing:.12em}
 .stage-guestbook h2{margin:.2rem 0 1.4rem}.stage-guestbook h3{margin:0}
 .stage-guest-columns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,4vw,3rem)}
-.stage-guest-columns>section{min-width:0;background:#f4f1e4da;padding:clamp(12px,2vw,26px)}
+.stage-guest-columns>section {
+  min-width:0;
+  padding:clamp(12px,2vw,26px);
+  border-block-start:1px solid color-mix(in srgb,var(--stage-accent,#396358) 54%,transparent);
+  border-block-end:1px solid color-mix(in srgb,var(--stage-accent,#396358) 21%,transparent);
+  background:linear-gradient(135deg,rgb(var(--note-paper,235 239 217)/.52),rgb(var(--guest-wash,198 220 199)/.24));
+}
+.stage-guest-columns>[data-guest-kind="photo"] {
+  border-block-start-style:dashed;
+  background:linear-gradient(160deg,rgb(var(--photo-paper,243 233 207)/.49),rgb(var(--guest-wash,213 228 204)/.24));
+}
 .stage-guest-columns form{display:grid;gap:.6rem}.stage-guest-columns label{display:block}
-.stage-guest-columns input:not([type=checkbox]),.stage-guest-columns textarea{width:100%;box-sizing:border-box;display:block;background:#fbfaf3;color:#20382e;border:1px solid #889886;padding:.5rem;font:inherit}
+.stage-guest-columns input:not([type=checkbox]),.stage-guest-columns textarea{width:100%;box-sizing:border-box;display:block;background:rgba(251,250,239,.72);color:#20382e;border:1px solid #758775;padding:.5rem;font:inherit}
+.stage-guest-columns :is(input,textarea,button):focus-visible{outline:2px solid #8c4c34;outline-offset:2px}
 .stage-guestbook button{padding:.5rem .9rem;color:#fff;background:#315344;border:0;cursor:pointer;min-height:44px;justify-self:start}
 .stage-guestbook button:disabled{opacity:.65;cursor:wait}
 .guest-public{margin-top:1rem}.guest-public figure,.guest-public article{border-top:1px solid #788d7d66;margin:.7rem 0;padding-top:.7rem;overflow-wrap:anywhere}
