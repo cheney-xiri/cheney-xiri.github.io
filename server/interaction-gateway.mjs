@@ -7,7 +7,7 @@ const routes=new Map([
  ['/api/admin/messages',['GET']],['/api/admin/visits',['GET']],['/api/owner/delete',['POST']],
  ['/api/stages',['GET']],['/api/stages/photo',['GET']],['/api/admin/stages',['GET','POST']],['/api/admin/stages/photo',['GET']]
 ]);
-export function createInteractionGateway(kv,password,{allowedOrigins=['https://cheney-xiri.github.io','https://cheney-xiri.pages.dev'],readVisits,stageService}={}){
+export function createInteractionGateway(kv,password,{allowedOrigins=['https://cheney-xiri.github.io','https://cheney-xiri.pages.dev'],readVisits,readVisitCounts,stageService}={}){
  const runtime=createEdgeHandler(kv,{entries:[]},{labels:{},profileFields:{}},password);
  return async(request,{clientIp='anonymous'}={})=>{
   const url=new URL(request.url),origin=request.headers.get('Origin'),allowed=origin===url.origin||allowedOrigins.includes(origin);
@@ -50,7 +50,8 @@ export function createInteractionGateway(kv,password,{allowedOrigins=['https://c
   }
   if(url.pathname==='/api/admin/visits'){
    if(!readVisits)return json({error:'访问统计服务未配置'},503);
-   return json({visits:await readVisits()});
+   const [visits,counts]=await Promise.all([readVisits(),readVisitCounts?.()]);
+   return json({visits,counts});
   }
   const response=await runtime({request:new Request(request.url,{method:request.method,headers:forwarded,body:bytes}),clientIp});
   const data=await response.json();

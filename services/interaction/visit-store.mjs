@@ -4,6 +4,25 @@ import pages from './visit-pages.json' with {type:'json'};
 const day=86400000;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const sites=new Map([['https://cheney-xiri.github.io','主站'],['https://cheney-xiri.pages.dev','备用站']]);
+const dateKey=now=>new Date(now+8*3600000).toISOString().slice(0,10);
+const countKey=(host,now)=>'count/'+dateKey(now)+'/'+new URL(host).hostname;
+export async function countVisit(store,origin,now=Date.now()){
+  if(!sites.has(origin))return false;
+  const key=countKey(origin,now);
+  for(let i=0;i<8;i++){
+    const old=await store.getWithMetadata(key,{type:'json'});
+    const result=await store.setJSON(key,(old?.data||0)+1,old?{onlyIfMatch:old.etag}:{onlyIfNew:true});
+    if(result.modified)return true;
+  }
+  throw Error('写入冲突');
+}
+export async function todayVisitCounts(store,now=Date.now()){
+  return await Promise.all([...sites].map(async ([host,site])=>({site,count:(await store.get(countKey(host,now),{type:'json'}))||0})));
+}
+export function isExpiredVisitKey(key,now=Date.now()){
+  const [prefix,date]=key.split('/');
+  return prefix==='count'?date<dateKey(now-7*day):Number(prefix)<now-7*day;
+}
 const actions=new Map(Object.entries({enter:'进入页面',visible:'返回页面',hidden:'页面转入后台',photo:'查看图片',gallery:'展开相册',expand:'展开内容',topic:'选择专题',variation:'选择棋谱变化',external:'打开站外链接',play:'播放媒体',pause:'暂停媒体'}));
 for(const [id,label] of Object.entries({'marquez-93':'车手档案','marquez-machines':'赛车与车队','marquez-replays':'经典分站','marquez-comeback':'伤后复出','marquez-cornering':'压弯解析','marquez-valencia-2026':'2026 赛季纪事',motogp:'MotoGP','isle-of-man-tt':'曼岛 TT',wsbk:'WSBK',ewc:'EWC',mxgp:'MXGP'}))actions.set(id,'打开'+label);
 export function maskIP(ip=''){

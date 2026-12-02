@@ -1,6 +1,6 @@
 import {getStore} from '@netlify/blobs';
 import {createInteractionGateway} from '../../../server/interaction-gateway.mjs';
-import {recentVisits} from '../visit-store.mjs';
+import {recentVisits,todayVisitCounts} from '../visit-store.mjs';
 import {listStage,stagePhoto,moderateStage} from '../stage-store.mjs';
 
 export default async(request,context)=>{
@@ -11,7 +11,8 @@ export default async(request,context)=>{
   delete:key=>store.delete(key),
   list:async({prefix})=>{const {blobs}=await store.list({prefix});return {keys:blobs.map(x=>({name:x.key})),complete:true};}
  };
- const handler=createInteractionGateway(kv,process.env.CHENEY_INBOX_PASSWORD,{readVisits:()=>recentVisits(getStore({name:'cheney-visits',consistency:'strong'})),stageService:{listStage,stagePhoto,moderateStage}});
+ const visitStore=getStore({name:'cheney-visits',consistency:'strong'});
+ const handler=createInteractionGateway(kv,process.env.CHENEY_INBOX_PASSWORD,{readVisits:()=>recentVisits(visitStore),readVisitCounts:()=>todayVisitCounts(visitStore),stageService:{listStage,stagePhoto,moderateStage}});
  return handler(request,{clientIp:context.ip||'anonymous'});
 };
 export const config={path:'/api/*'};

@@ -28,12 +28,12 @@
   function mount(root) {
     subscription?.abort();subscription=new AbortController();
     const service=window.CHENEY_INTERACTION_SERVICE;
-    let live=[],loaded=false,busy=false,problem='',generation=0;
+    let live=[],counts=[],loaded=false,busy=false,problem='',generation=0;
     root.className='workspace full';
     const pane=element('section');pane.className='analytics-panel full-panel';
     root.replaceChildren(pane);
     let preview=false,selectedSite='全部站点',selectedDevice='全部设备';
-    const toolbar=element('div'), source=element('strong'), list=element('div'),filters=element('div');
+    const toolbar=element('div'), source=element('strong'), list=element('div'),filters=element('div'),summary=element('p');
     toolbar.className='analytics-banner';filters.className='analytics-filters';
     const switchMode=action('查看演示',()=>{preview=!preview;draw();});
     const refresh=action('刷新记录',()=>load());toolbar.append(source,refresh,switchMode);
@@ -41,11 +41,12 @@
       picker('设备',['全部设备','手机','电脑'],v=>{selectedDevice=v;draw();}));
     const heading=element('div');heading.className='analytics-row analytics-labels';
     for(const caption of ['出口 IP 网段','设备','访问时间'])heading.append(element('span',caption));
-    pane.append(toolbar,filters,heading,list);
+    pane.append(toolbar,summary,filters,heading,list);
     async function load(){
       const ticket=++generation;busy=true;problem='';draw();
       try{const data=await service.request('/api/admin/visits',{admin:true});
         if(ticket!==generation||!pane.isConnected)return;
+        counts=Array.isArray(data.counts)?data.counts:[];
         live=data.visits.map(v=>({...v,start:dateTime(v.start),seconds:v.views.reduce((n,p)=>n+p.seconds,0),
           steps:v.views.flatMap(p=>p.events.map(([offset,kind])=>[p.start+offset*1000,p.page,kind])).sort((a,b)=>a[0]-b[0])}));loaded=true;
       }catch(e){if(ticket===generation){problem=e.message;live=[];loaded=false;}}
@@ -56,6 +57,8 @@
       source.textContent=preview?'演示记录 · 虚构数据':'最近访问';
       switchMode.textContent=preview?'退出演示':'查看演示';
       filters.hidden=!preview&&!loaded;refresh.hidden=preview||!service?.authenticated;refresh.disabled=busy;
+      summary.hidden=preview||!loaded||!service?.authenticated||!counts.length;
+      summary.textContent=summary.hidden?'':'今日浏览量（北京时间）　'+counts.map(row=>row.site+' '+row.count+' 次').join('　');
       list.replaceChildren();
       if(!preview&&!service?.authenticated){
         const form=element('form'),label=element('label','验证站主身份'),input=element('input'),button=element('button','解锁访问记录');
@@ -66,7 +69,7 @@
       }
       if(!preview&&(busy||problem||!loaded)){list.append(element('p',busy?'正在读取访问记录…':problem||'请点击刷新读取。'));return;}
       const rows=(preview?visits:live).filter(v=>(selectedSite==='全部站点'||v.site===selectedSite)&&(selectedDevice==='全部设备'||v.device===selectedDevice));
-      if(!rows.length){list.append(element('p',preview?'当前筛选下没有演示记录。':'当前条件下暂无已同意统计的访问。'));return;}
+      if(!rows.length){list.append(element('p',preview?'当前筛选下没有演示记录。':'当前条件下暂无历史访问明细。'));return;}
       for(const v of rows){
         const detail=element('details'),summary=element('summary');
         detail.className='analytics-record';detail.name='analytics-visit';

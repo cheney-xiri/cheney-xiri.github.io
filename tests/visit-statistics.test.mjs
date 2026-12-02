@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {saveVisit,recentVisits,maskIP} from '../services/interaction/visit-store.mjs';
+import {saveVisit,recentVisits,maskIP,countVisit,todayVisitCounts,isExpiredVisitKey} from '../services/interaction/visit-store.mjs';
 import {createInteractionGateway} from '../server/interaction-gateway.mjs';
 
 test('consented snapshots stay ordered, masked, scoped to public pages and readable only after owner login',async()=>{
@@ -27,4 +27,16 @@ test('consented snapshots stay ordered, masked, scoped to public pages and reada
   const {visits}=await res.json();assert.equal(visits.length,1);assert.equal(visits[0].network,'203.0.113.0/24');
   assert.deepEqual(visits[0].views[0].events,[[0,'进入页面'],[6,'打开经典分站']]);
   assert.equal(JSON.stringify(visits).includes(ip),false);
+});
+
+test('default counting saves only daily site totals and uses the Beijing date',async()=>{
+  const rows=new Map(),store={getWithMetadata:async k=>rows.has(k)?{data:rows.get(k),etag:'1'}:null,
+    setJSON:async(k,n)=>{rows.set(k,n);return {modified:true};},get:async k=>rows.get(k)};
+  const first=Date.parse('2026-12-01T15:59:00Z'),next=first+120000,main='https://cheney-xiri.github.io',mirror='https://cheney-xiri.pages.dev';
+  assert.equal(await countVisit(store,'https://example.org',first),false);
+  await countVisit(store,main,first);
+  await countVisit(store,main,next);await countVisit(store,main,next);await countVisit(store,mirror,next);
+  assert.deepEqual(await todayVisitCounts(store,next),[{site:'主站',count:2},{site:'备用站',count:1}]);
+  assert.deepEqual([...rows.entries()],[['count/2026-12-01/cheney-xiri.github.io',1],['count/2026-12-02/cheney-xiri.github.io',2],['count/2026-12-02/cheney-xiri.pages.dev',1]]);
+  assert.equal(isExpiredVisitKey('count/2026-11-24/cheney-xiri.github.io',next),true);
 });
