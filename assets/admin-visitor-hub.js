@@ -37,7 +37,17 @@
             async function decide(decision){
               if(decision==='delete'&&!confirm('删除这项投稿？'))return;
               for(const b of card.querySelectorAll('button'))b.disabled=true;
-              try{await service.request('/api/admin/stages',{method:'POST',admin:true,body:{stage:key,id:m.id,decision}});if(valid(ticket))await open(key);}
+              try{
+                await service.request('/api/admin/stages',{method:'POST',admin:true,body:{stage:key,id:m.id,decision}});
+                try{
+                  const channel=new BroadcastChannel('cheney-journey-public');
+                  channel.postMessage(key);channel.close();
+                }catch{}
+                if(valid(ticket)){
+                  ctx.status(decision==='publish'?'已公开到'+labels.get(key)+'页面的「留言与留影」。':'已删除这项投稿。');
+                  await open(key);
+                }
+              }
               catch(err){ctx.status(err.message,true);for(const b of card.querySelectorAll('button'))b.disabled=false;}
             }
             if(m.status!=='public')card.append(button('审核并公开',()=>decide('publish')));

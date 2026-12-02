@@ -30,42 +30,72 @@
   const approved=root.querySelector('.guest-approved');
   const status=approved.querySelector('.guest-feed-status'),more=approved.querySelector('.guest-feed-more');
   const groups=new Map([...approved.querySelectorAll('[data-approved-kind]')].map(g=>[g.dataset.approvedKind,g]));
-  const shown=new Set();
-  let cursor='',loading=false;
-  async function load(){
+  const entries=new Map();
+  let cursor='',loading=false,nearby=false,loadedPages=0,retryMore=false;
+  const getPage=next=>request('/api/stages?stage='+encodeURIComponent(stage)+'&cursor='+encodeURIComponent(next));
+  function makeItem(m,endpoint){
+    if(m.kind==='note'){
+      const article=el('article');article.append(el('strong',m.name),el('p',m.text));return article;
+    }
+    const figure=el('figure'),img=el('img'),link=el('a');
+    img.alt=m.text||'访客分享的阶段照片';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+    link.href=endpoint+'/api/stages/photo?stage='+encodeURIComponent(stage)+'&id='+encodeURIComponent(m.id);
+    link.target='_blank';link.rel='noopener noreferrer';img.src=link.href;link.append(img);figure.append(link);
+    if(m.text)figure.append(el('figcaption',m.text));
+    return figure;
+  }
+  function render(items,endpoint,append){
+    const next=append?new Map(entries):new Map(), byKind=new Map([...groups.keys()].map(kind=>[kind,[]]));
+    for(const m of items){
+      if(!groups.has(m.kind)||!m.id||next.has(m.id)||m.status!=='public'||m.stage!==stage)continue;
+      next.set(m.id,entries.get(m.id)||{kind:m.kind,node:makeItem(m,endpoint)});
+    }
+    for(const value of next.values())byKind.get(value.kind).push(value.node);
+    for(const [kind,group] of groups){
+      const list=group.querySelector('.guest-public'),nodes=byKind.get(kind);
+      if(list.children.length!==nodes.length||nodes.some((node,i)=>list.children[i]!==node))list.replaceChildren(...nodes);
+      group.hidden=!nodes.length;
+    }
+    entries.clear();
+    for(const [id,value] of next)entries.set(id,value);
+  }
+  async function load({append=false,quiet=false}={}){
     if(loading)return;
-    loading=true;more.disabled=true;status.textContent='正在读取…';
+    loading=true;more.disabled=true;
+    if(!quiet)status.textContent='正在读取…';
     try{
-      const endpoint=await origin;
-      const data=await request('/api/stages?stage='+encodeURIComponent(stage)+'&cursor='+encodeURIComponent(cursor));
-      for(const m of data.items){
-        const group=groups.get(m.kind);
-        if(!group||!m.id||shown.has(m.id)||m.status!=='public'||m.stage!==stage)continue;
-        let item;
-        if(m.kind==='note'){
-          item=el('article');item.append(el('strong',m.name),el('p',m.text));
-        }else{
-          item=el('figure');
-          const img=el('img'),link=el('a');
-          img.alt=m.text||'访客分享的阶段照片';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-          link.href=endpoint+'/api/stages/photo?stage='+encodeURIComponent(stage)+'&id='+encodeURIComponent(m.id);
-          link.target='_blank';link.rel='noopener noreferrer';img.src=link.href;link.append(img);item.append(link);
-          if(m.text)item.append(el('figcaption',m.text));
-        }
-        group.querySelector('.guest-public').append(item);
-        group.hidden=false;
-        shown.add(m.id);
-      }
-      cursor=data.next||'';
-      status.textContent='';
-      more.hidden=!cursor;more.textContent='查看更多投稿';
+      const endpoint=await origin,items=[];
+      const pageLimit=append?1:Math.max(1,loadedPages);
+      let next=append?cursor:'',readPages=0;
+      do{
+        const data=await getPage(next);
+        items.push(...data.items);next=data.next||'';readPages++;
+      }while(next&&readPages<pageLimit);
+      render(items,endpoint,append);
+      cursor=next;loadedPages=append?loadedPages+readPages:readPages;retryMore=false;
+      status.textContent='';more.hidden=!cursor;more.textContent='查看更多投稿';
     }catch{
-      status.textContent='已公开的投稿暂时无法读取。';
-      more.hidden=false;more.textContent='重试';
+      if(!quiet){
+        retryMore=append;status.textContent='公开投稿暂时无法读取。';
+        more.hidden=false;more.textContent='重试';
+      }
     }finally{
       loading=false;more.disabled=false;
     }
   }
-  more.onclick=load;
-  if('IntersectionObserver' in window){const ob=new IntersectionObserver(items=>{if(items.some(i=>i.isIntersecting)){ob.disconnect();load();}},{rootMargin:'250px'});ob.observe(approved);}else load();
+  more.onclick=()=>load({append:more.textContent==='重试'?retryMore:true});
+  function refresh(){
+    if(nearby&&!document.hidden)load({quiet:loadedPages>0});
+  }
+  if('IntersectionObserver' in window){
+    const ob=new IntersectionObserver(items=>{nearby=items.some(i=>i.isIntersecting);refresh();},{rootMargin:'300px'});
+    ob.observe(approved);
+  }else{nearby=true;refresh();}
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
+  window.setInterval(refresh,25000);
+  if('BroadcastChannel' in window){
+    const channel=new BroadcastChannel('cheney-journey-public');
+    channel.onmessage=event=>{if(event.data===stage)refresh();};
+  }
 })();
