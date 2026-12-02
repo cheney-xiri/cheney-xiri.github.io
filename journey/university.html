@@ -25,8 +25,8 @@
 <link rel="stylesheet" href="../assets/ink-mobile.css?v=20261019-mobile-02" media="(max-width:800px)">
 <script src="../assets/ink-mobile.js?v=20261019-mobile-02" defer></script>
 <!-- mobile-ink:end -->
-<link rel="stylesheet" href="../assets/stage-contributions.css?v=20261202-reviewed">
-<script src="../assets/stage-contributions.js?v=20261202-reviewed" defer></script>
+<link rel="stylesheet" href="../assets/stage-contributions.css?v=20261202-guestline">
+<script src="../assets/stage-contributions.js?v=20261202-guestline" defer></script>
 </head>
 <body class="stage-page stage-university" data-journey-stage="university" data-ink-page="journey">
   <a class="skip" href="#stage-main">跳到求学纪年</a>
@@ -63,14 +63,11 @@
           <form><label>选择照片<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required></label><label>照片说明（选填）<input name="text" maxlength="120"></label><label><input name="agree" type="checkbox" required> 我有权分享照片，并同意审核后公开</label><button>提交照片</button><span role="status"></span></form>
         </section>
       </div>
-      <section class="guest-approved" aria-labelledby="guest-approved-title">
-        <h3 id="guest-approved-title">已通过审核</h3>
-        <section class="guest-approved-group" data-approved-kind="note" hidden>
-          <h4>留言</h4>
+      <section class="guest-approved" aria-label="公开投稿">
+        <section class="guest-approved-group" data-approved-kind="note" aria-label="公开留言" hidden>
           <div class="guest-public guest-public-notes"></div>
         </section>
-        <section class="guest-approved-group" data-approved-kind="photo" hidden>
-          <h4>照片</h4>
+        <section class="guest-approved-group" data-approved-kind="photo" aria-label="公开照片" hidden>
           <div class="guest-public guest-public-photos"></div>
         </section>
         <p class="guest-feed-status" role="status"></p>

@@ -57,7 +57,7 @@
         shown.add(m.id);
       }
       cursor=data.next||'';
-      status.textContent=shown.size?'':'还没有通过审核的投稿。';
+      status.textContent='';
       more.hidden=!cursor;more.textContent='查看更多投稿';
     }catch{
       status.textContent='已公开的投稿暂时无法读取。';
