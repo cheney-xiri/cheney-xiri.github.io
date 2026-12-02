@@ -238,20 +238,27 @@
     link.setAttribute('aria-label', '打开《' + book.title + '》');
 
     var cover = document.createElement('span');
-    cover.className = 'book-cover' + (book.cover ? '' : ' no-cover');
+    cover.className = 'book-cover';
+    function showTextBookmark() {
+      var label = document.createElement('span');
+      label.className = 'cover-missing';
+      label.textContent = book.title;
+      label.setAttribute('aria-hidden', 'true');
+      cover.classList.add('no-cover');
+      cover.replaceChildren(label);
+      link.classList.add('book-link--text');
+    }
     if (book.cover) {
       var image = document.createElement('img');
       image.className = 'book-cover-image';
-      image.src = book.cover;
-      image.alt = book.title + '封面';
+      image.alt = '';
       image.loading = 'lazy';
       image.referrerPolicy = 'no-referrer';
+      image.addEventListener('error', showTextBookmark, { once: true });
+      image.src = book.cover;
       cover.appendChild(image);
     } else {
-      var missing = document.createElement('span');
-      missing.className = 'cover-missing';
-      missing.textContent = book.title; missing.setAttribute('aria-label', '文字书签');
-      cover.appendChild(missing);
+      showTextBookmark();
     }
 
     var body = document.createElement('span');

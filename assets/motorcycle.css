@@ -13,7 +13,7 @@ body {
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1;
-  background: url("ink/chapter-pastimes-v1.webp") center / cover no-repeat;
+  background: url("pastime-images/race-circuit-ink.jpg") center bottom / cover no-repeat;
   pointer-events: none;
 }
 main { padding-bottom: clamp(3rem, 12vw, 10rem); }
@@ -104,7 +104,11 @@ button, select { font: inherit; color: inherit; }
 .rider-number { font: italic 700 1.25rem Georgia,serif; }
 .rider-dossier button { padding-left: .85rem; }
 @media (max-width: 680px) {
-  body::before { background-image: url("ink/mobile/pastimes-v1.webp"); }
+  body::before {
+    background-image: url("pastime-images/race-circuit-ink-mobile.jpg");
+    background-position: right bottom;
+  }
+  main { padding-bottom: clamp(7rem, 30vw, 12rem); }
   .race-header { background-position: 67% center; }
   .race-header-inner { min-height: clamp(182px, 42vw, 250px); padding: 16px 16px 18px; }
   .race-header::before { background: linear-gradient(90deg,#12352cda, #12352c4d 49%,transparent 70%); }

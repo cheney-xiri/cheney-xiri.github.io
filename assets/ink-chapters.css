@@ -145,3 +145,35 @@ html.ink-site:not([data-ink-preserve]) body:not(#ink-home) :is(.craft-detail-num
  html.ink-site:not([data-ink-preserve]) body[data-ink-page=pastime] #music-room .music-library{padding:0}
  html.ink-site:not([data-ink-preserve]) body[data-ink-page=figure] .fp-reader-panel{padding-inline:0}
 }
+
+/* Thin paper for text cards, with a tint taken from the surrounding chapter. */
+.ink-site #ink-home #about .about-intro-entry:not(:has(:where(img, picture, video, iframe))) {
+ background:rgba(225,233,210,.28);box-shadow:none;border-color:#506e5242
+}
+.ink-site #ink-home #links .interaction-door:not(:has(:where(img, picture, video, iframe))) {
+ background:rgba(205,229,221,.25);box-shadow:none
+}
+.ink-site #ink-home #links .interaction-door:nth-child(2):not(:has(:where(img, picture, video, iframe))) {
+ background:rgba(237,224,194,.35)
+}
+.ink-site #ink-home #contact .ccard:not(:has(:where(img, picture, video, iframe))) {
+ background:rgba(211,234,230,.15);box-shadow:none;border-color:#40686042
+}
+.ink-site #ink-home #contact .ccard:not(:has(:where(img, picture, video, iframe))):is(:hover,:focus-visible) {
+ background:rgba(221,240,232,.52)
+}
+.ink-site #ink-home #contact .ccard-val,
+.ink-site #ink-home #links .interaction-door p {color:#29463d}
+html.ink-site:not([data-ink-preserve]) body.interaction-hub .interaction-door:not(:has(:where(img, picture, video, iframe))) {
+ background:rgba(209,229,221,.28);box-shadow:none;border-color:#4c75684d
+}
+html.ink-site:not([data-ink-preserve]) body.interaction-hub .interaction-door:nth-child(2):not(:has(:where(img, picture, video, iframe))) {
+ background:rgba(236,224,194,.4)
+}
+html.ink-site:not([data-ink-preserve]) body[data-ink-page=journey] :is(.stage-prompt,.stage-photo-slot):not(:has(:where(img, picture, video, iframe))) {
+ background:rgba(222,234,210,.24);box-shadow:none;border-color:#5272504d
+}
+.ink-site #ink-home #reading .book-link--text,
+html.ink-site:not([data-ink-preserve]) body[data-ink-page=books] .book-link--text {
+ background:rgba(224,232,204,.3);box-shadow:none
+}
