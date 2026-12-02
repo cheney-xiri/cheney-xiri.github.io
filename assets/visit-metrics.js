@@ -7,24 +7,29 @@
   let choice;
   try{choice=localStorage.getItem(choiceKey);}catch{return;}
   const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
-  const box=node('aside','');box.className='visit-choice';box.setAttribute('aria-label','访问统计设置');
-  box.hidden=true;
-  const toggle=node('button','隐私设置');toggle.type='button';toggle.className='visit-preferences';
-  document.body.append(box,toggle);
+  const box=node('details','');box.className='visit-preferences';
+  const toggle=node('summary','隐私设置');
+  const panel=node('div','');panel.className='visit-choice';
+  box.append(toggle,panel);
+  const footer=document.querySelector('.colophon, main > footer, body > footer');
+  if(footer)footer.append(box);
+  else{
+    const end=node('footer','');end.className='visit-footer';end.append(box);
+    (document.querySelector('main')||document.body).append(end);
+  }
   let active=false,session,view,start,events,seq,elapsed,lastTick,timer,pending;
   function preferences(){
-    toggle.hidden=true;box.hidden=false;
     const allow=node('button','允许统计'),deny=node('button','仅浏览');
     allow.type=deny.type='button';
-    box.replaceChildren(node('strong','访问统计由你选择'),node('p','同意后向境外 Netlify 服务发送访问页面、操作类别、前台停留时长和设备类型。服务接收公网出口 IP，统计库仅保存截短网段。记录在七天后按小时清理，可随时关闭。'),allow,deny);
+    panel.replaceChildren(node('strong','访问统计由你选择'),node('p','同意后向境外 Netlify 服务发送访问页面、操作类别、前台停留时长和设备类型。服务接收公网出口 IP，统计库仅保存截短网段。记录在七天后按小时清理，可随时关闭。'),allow,deny);
     allow.onclick=()=>choose('yes');deny.onclick=()=>choose('no');
   }
-  function close(){box.hidden=true;toggle.hidden=false;}
+  function close(){box.open=false;}
   function choose(value){
     try{localStorage.setItem(choiceKey,value);}catch{return;}
-    if(value==='yes')begin();else stop();close();
+    if(value==='yes')begin();else stop();close();toggle.focus();
   }
-  toggle.onclick=preferences;
+  preferences();
   function stop(){active=false;clearInterval(timer);clearTimeout(pending);sessionStorage.removeItem(sessionKey);}
   function source(){try{const host=new URL(document.referrer).hostname;if(host===location.hostname)return '站内';return /(^|\.)(baidu\.com|bing\.com|google\.com)$/.test(host)?'搜索引擎':'其他网站';}catch{return '来源未提供';}}
   const ref=source();
