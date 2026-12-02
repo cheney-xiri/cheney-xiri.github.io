@@ -25,8 +25,8 @@
 <link rel="stylesheet" href="../assets/ink-mobile.css?v=20261019-mobile-02" media="(max-width:800px)">
 <script src="../assets/ink-mobile.js?v=20261019-mobile-02" defer></script>
 <!-- mobile-ink:end -->
-<link rel="stylesheet" href="../assets/stage-contributions.css?v=20261202-paper-2">
-<script src="../assets/stage-contributions.js?v=1" defer></script>
+<link rel="stylesheet" href="../assets/stage-contributions.css?v=20261202-reviewed">
+<script src="../assets/stage-contributions.js?v=20261202-reviewed" defer></script>
 </head>
 <body class="stage-page stage-junior" data-journey-stage="junior" data-ink-page="journey">
   <a class="skip" href="#stage-main">跳到求学纪年</a>
@@ -58,14 +58,24 @@
       <div class="stage-guest-columns">
         <section data-guest-kind="note"><h3>留一段话</h3><p>你记得初中时的我是什么样？</p>
           <form><label>称呼（选填）<input name="name" maxlength="32"></label><label>你的看法<textarea name="text" required minlength="2" maxlength="800" rows="3"></textarea></label><label><input name="agree" type="checkbox" required> 同意站主审核后公开这段话</label><button>提交留言</button><span role="status"></span></form>
-          <div class="guest-public" aria-label="已公开的留言"></div>
         </section>
         <section data-guest-kind="photo"><h3>补一张初中照片</h3><p>一张合影，或一个你记得的瞬间。</p>
           <form><label>选择照片<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required></label><label>照片说明（选填）<input name="text" maxlength="120"></label><label><input name="agree" type="checkbox" required> 我有权分享照片，并同意审核后公开</label><button>提交照片</button><span role="status"></span></form>
-          <div class="guest-public" aria-label="已公开的照片"></div>
         </section>
       </div>
-      <div class="guest-feed-status" role="status"></div>
+      <section class="guest-approved" aria-labelledby="guest-approved-title">
+        <h3 id="guest-approved-title">已通过审核</h3>
+        <section class="guest-approved-group" data-approved-kind="note" hidden>
+          <h4>留言</h4>
+          <div class="guest-public guest-public-notes"></div>
+        </section>
+        <section class="guest-approved-group" data-approved-kind="photo" hidden>
+          <h4>照片</h4>
+          <div class="guest-public guest-public-photos"></div>
+        </section>
+        <p class="guest-feed-status" role="status"></p>
+        <button class="guest-feed-more" type="button" hidden>查看更多投稿</button>
+      </section>
     </section>
     <nav class="stage-bottom" aria-label="继续翻阅求学纪年"><a href="senior.html" target="_blank" rel="noopener noreferrer"><span>唐河一高</span><small>较新一程</small></a><a href="../index.html#journey"><span>回到行旅总览</span><small>三程目录</small></a></nav>
     <footer class="stage-footer"><span>求学纪年 · 叁</span><span class="stage-footer-links"><a href="edit.html?stage=junior" target="_blank" rel="noopener noreferrer">站主编辑此页</a><a href="../index.html#journey">回到主页</a></span></footer>

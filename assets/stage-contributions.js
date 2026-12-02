@@ -23,22 +23,49 @@
       try{const fields=new FormData(form);const body={stage,kind,name:fields.get('name')||'',text:fields.get('text')||'',agree:fields.has('agree')};
         if(kind==='photo')body.image=await encode(fields.get('image'));
         await request('/stage-submit',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
-        form.reset();status.textContent='投稿已收到，站主审核后会在这里公开。';
+        form.reset();status.textContent='投稿已收到，审核通过后会在下方公开。';
       }catch(err){status.textContent=err.message;}finally{button.disabled=false;}
     });
   }
-  const footer=root.querySelector('.guest-feed-status');let cursor='';
+  const approved=root.querySelector('.guest-approved');
+  const status=approved.querySelector('.guest-feed-status'),more=approved.querySelector('.guest-feed-more');
+  const groups=new Map([...approved.querySelectorAll('[data-approved-kind]')].map(g=>[g.dataset.approvedKind,g]));
+  const shown=new Set();
+  let cursor='',loading=false;
   async function load(){
-    footer.textContent='正在读取已公开的投稿…';
-    try{const data=await request('/api/stages?stage='+stage+'&cursor='+encodeURIComponent(cursor));
+    if(loading)return;
+    loading=true;more.disabled=true;status.textContent='正在读取…';
+    try{
+      const endpoint=await origin;
+      const data=await request('/api/stages?stage='+encodeURIComponent(stage)+'&cursor='+encodeURIComponent(cursor));
       for(const m of data.items){
-        const col=root.querySelector('[data-guest-kind="'+(m.kind==='photo'?'photo':'note')+'"] .guest-public');
-        if(m.kind==='note'){const a=el('article');a.append(el('strong',m.name),el('p',m.text));col.append(a);}
-        else{const f=el('figure'),img=el('img');img.alt=m.text||'访客分享的阶段照片';img.loading='lazy';img.referrerPolicy='no-referrer';img.src=(await origin)+'/api/stages/photo?stage='+stage+'&id='+encodeURIComponent(m.id);f.append(img,el('figcaption',m.text));col.append(f);}
+        const group=groups.get(m.kind);
+        if(!group||!m.id||shown.has(m.id)||m.status!=='public'||m.stage!==stage)continue;
+        let item;
+        if(m.kind==='note'){
+          item=el('article');item.append(el('strong',m.name),el('p',m.text));
+        }else{
+          item=el('figure');
+          const img=el('img'),link=el('a');
+          img.alt=m.text||'访客分享的阶段照片';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+          link.href=endpoint+'/api/stages/photo?stage='+encodeURIComponent(stage)+'&id='+encodeURIComponent(m.id);
+          link.target='_blank';link.rel='noopener noreferrer';img.src=link.href;link.append(img);item.append(link);
+          if(m.text)item.append(el('figcaption',m.text));
+        }
+        group.querySelector('.guest-public').append(item);
+        group.hidden=false;
+        shown.add(m.id);
       }
-      footer.replaceChildren();if(!cursor&&!data.items.length)footer.textContent='还没有已公开的投稿。';
-      cursor=data.next||'';if(cursor){const b=el('button','查看更多投稿');b.onclick=load;footer.append(b);}
-    }catch{footer.textContent='已公开的投稿暂时无法读取。';const b=el('button','重试');b.onclick=load;footer.append(b);}
+      cursor=data.next||'';
+      status.textContent=shown.size?'':'还没有通过审核的投稿。';
+      more.hidden=!cursor;more.textContent='查看更多投稿';
+    }catch{
+      status.textContent='已公开的投稿暂时无法读取。';
+      more.hidden=false;more.textContent='重试';
+    }finally{
+      loading=false;more.disabled=false;
+    }
   }
-  if('IntersectionObserver' in window){const ob=new IntersectionObserver(items=>{if(items.some(i=>i.isIntersecting)){ob.disconnect();load();}},{rootMargin:'250px'});ob.observe(root);}else load();
+  more.onclick=load;
+  if('IntersectionObserver' in window){const ob=new IntersectionObserver(items=>{if(items.some(i=>i.isIntersecting)){ob.disconnect();load();}},{rootMargin:'250px'});ob.observe(approved);}else load();
 })();
