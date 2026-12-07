@@ -77,6 +77,7 @@ try {
       if(file.endsWith('.html'))content=content.replace(/((?:src|href)="(?:\/|\.\.\/|\.\/)?assets\/(?:books\.js|style\.css|ink-chapters\.css)\?v=)[^"]+/g,(_match,prefix)=>prefix+'20261202-paper-cards');
       if (file === 'assets/ink-site.css') content=content.replace(/^@import\s+url\(["']https:\/\/fonts\.googleapis\.com\/css2\?[^\n]+\r?\n/m, '');
       content=content.replace(/(src="(?:\/|\.\.\/|\.\/)?assets\/(?:content-live|ink-subsections)\.js\?v=)[^"]+/g,(_match,prefix)=>prefix+'20261021-08');
+      if (file === 'index.html') content=content.replace('content-live.js?v=20261021-08','content-live.js?v=20261207-work-flows');
       if (file.endsWith('.html')) content=content.replace(/(src="(?:\/|\.\.\/|\.\/)?assets\/travels\.js\?v=)[^"]+/g,(_match,prefix)=>prefix+'20261120-chapters-1');
       if (file.endsWith('.html')) content=content.replace(/((?:src|href)="(?:\/|\.\.\/|\.\/)?assets\/ink-mobile\.(?:js|css)\?v=)[^"]+/g,(_match,prefix)=>prefix+'20261117-scroll-01');
       if (file.endsWith('.html')) content=content.replace(/(href="(?:\/|\.\.\/|\.\/)?assets\/ink-site\.css\?v=)[^"]+/g,(_match,prefix)=>prefix+'20261024-01');

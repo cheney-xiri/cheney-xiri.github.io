@@ -1,0 +1,12 @@
+#works .work-flow-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.8rem,3vw,2rem);max-width:70rem;margin:1.15rem auto 0;border-block:1px solid var(--rule,#879386);padding:.4rem 0}
+#works .work-flow-shelf[hidden]{display:none}
+#works .work-flow-link{display:flex;min-width:0;min-height:44px;align-items:center;gap:.85rem;padding:.3rem .5rem;color:var(--ink,#203d34);text-decoration:none}
+#works .work-flow-link img{display:block;width:clamp(3.4rem,6vw,5.2rem);height:2.8rem;object-fit:cover}
+#works .work-flow-link b,#works .work-flow-link small{display:block;line-height:1.45}
+#works .work-flow-link b{font:500 1.04rem/1.5 var(--font-head,serif)}
+#works .work-flow-link small{font-size:.7rem;color:var(--ink-2,#485c52)}
+#works .work-flow-link i{margin-left:auto;font-style:normal}
+#works .work-flow-link:hover,#works .work-flow-link:focus-visible{color:var(--zhu-deep,#873f34);background:rgba(244,242,222,.35)}
+#works .work-flow-link:focus-visible{outline:2px solid currentColor}
+@media(max-width:960px){#works .work-flow-shelf{max-width:42rem}}
+@media(max-width:540px){#works .work-flow-shelf{gap:.5rem}#works .work-flow-link{gap:.42rem;padding:.3rem 0}#works .work-flow-link img{width:2.4rem;height:2.5rem}#works .work-flow-link b{font-size:.88rem}#works .work-flow-link small{font-size:.66rem}#works .work-flow-link i{font-size:.72rem}}
