@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#213934;--muted:#465e55;--rule:#64746869;--seal:#913f31}
+body{margin:0;color:var(--ink);background:#eae6d8;font:17px/1.8 "Noto Serif SC","Songti SC",SimSun,Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#eeeddeed,#efedddd9 52%,#e1e7d69c),url("ink/chapter-works-v1.webp") center/cover}
+.solar-atlas{--ink:#253d47;--muted:#465962;--rule:#536d7666}
+.solar-atlas::before{background:linear-gradient(110deg,#edeaddec,#e7e9dfdd 48%,#cad8d2b5),url("ink/scroll-mountains-v1.webp") center/cover}
+a{color:inherit;text-underline-offset:.3em}a:focus-visible{outline:2px solid var(--seal);outline-offset:5px}
+.skip{position:fixed;top:-6em;left:1em;background:white;padding:.4em 1em;z-index:5}.skip:focus{top:.5em}
+.bar,main,footer{width:min(90%,1140px);margin-inline:auto}
+.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:18px 0;border-bottom:1px solid var(--rule);font-size:.85rem}
+.bar a,footer a{text-decoration:none}.bar b{font:italic 1.45rem Georgia,serif;margin-right:.4em}
+.plate{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:clamp(24px,5vw,75px);padding-block:clamp(40px,7vw,90px)}
+.category,figcaption{color:var(--muted);font-size:.82rem;letter-spacing:.09em}
+.category{border-left:3px solid var(--seal);padding-left:.8em;margin:0}
+h1,h2,dt{font-weight:500}h1{font-size:clamp(42px,5vw,74px);line-height:1.22;letter-spacing:.04em;text-wrap:balance;margin:.38em 0}
+.solar-atlas .copy{container-type:inline-size}.solar-atlas h1{max-width:8em;word-break:keep-all;font-size:clamp(32px,15cqi,63px)}.digital-intro{max-width:24em;margin:1rem 0 1.7rem}
+.enter{display:inline-flex;align-items:center;gap:1.3em;text-decoration:none;background:var(--ink);color:#fff8e8;padding:.65em 1.2em;border-radius:2px}.enter:hover{background:var(--seal)}
+figure{margin:0;min-width:0}figure img{width:100%;height:auto;display:block;border:6px solid #f4f0e4;box-shadow:0 6px 18px #26383226}
+figcaption{padding-top:.5em;text-align:right}.guide{border-block:1px solid var(--rule);display:grid;grid-template-columns:1fr 1.35fr;gap:clamp(24px,7vw,100px);padding:clamp(26px,4vw,60px) 0}
+h2{font-size:clamp(24px,3vw,37px);margin:0}.guide header p,dd{color:var(--muted)}.guide header p{margin:.8em 0 0}
+dl,dd{margin:0}dl>div+div{border-top:1px solid var(--rule);padding-top:1rem;margin-top:1rem}dt{font-size:1.2em}dd{font-size:.94em;margin-top:.25em}
+.solar-atlas dl>div{display:grid;grid-template-columns:3em 1fr;gap:1em}.solar-atlas dt{color:var(--seal)}.solar-atlas dd{margin:0}
+footer{border:0;color:var(--muted);padding:24px 0 36px}
+@media(max-width:720px){body{font-size:16px}body::before{background-image:linear-gradient(#eeeddeeb,#eee9d9db),url("ink/mobile/works-v1.webp")}.solar-atlas::before{background-image:linear-gradient(#e9ecdfed,#d4dfd7dc),url("ink/mobile/opening-v1.webp")}.plate,.guide{grid-template-columns:1fr;gap:24px}.plate{padding-block:34px}.solar-atlas h1{max-width:none}figcaption{font-size:.75rem}.digital-intro{margin:.7em 0 1.1em}}

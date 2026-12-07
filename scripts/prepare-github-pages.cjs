@@ -66,6 +66,7 @@ try {
         }
         content = content.replace(/(<head[^>]*>)/i, '$1<meta name="cheney-page-path" content="'+file+'">');
         if (file === 'index.html') content = content.replace('href="/cheney/admin/"', 'href="/admin/"');
+        if (file === 'index.html') content = require('./works-home.cjs')(content);
         const state = store.publicState(file, false);
         const hydrate = '<script id="cheney-content-state" type="application/json">' + JSON.stringify({ state }).replace(/</g, '\\u003c') + '</script>';
         content = content.replace(/(<head[^>]*>)/i, '$1<script src="/assets/github-preview.js?v=20261021-02"></script>' + hydrate);
