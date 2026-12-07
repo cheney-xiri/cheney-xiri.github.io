@@ -45,8 +45,12 @@ function createStore(root,dataDir){
    db.prepare("INSERT INTO metadata(key,value) VALUES('seed-v1',?)").run(now);db.exec('COMMIT');
   }catch(e){db.exec('ROLLBACK');throw e;}
  }
+ // Apply the catalog order to untouched entries when opening an existing database.
+ const refreshScienceOrder=db.prepare("UPDATE entries SET draft=json_set(draft,'$.order',?),published=json_set(published,'$.order',?) WHERE id=? AND touched=0 AND published IS NOT NULL AND json_extract(draft,'$.order')<>?");
  for(const [index,work] of read('data/science-works.json').entries()){
-  seed('works',work.id,{title:work.title,category:work.category,summary:work.summary,cover:work.cover,url:work.url,status:'在线作品',order:1+(index+1)/3},'works/'+work.id+'/index.html');
+  const order=1+(index+1)/3;
+  seed('works',work.id,{title:work.title,category:work.category,summary:work.summary,cover:work.cover,url:work.url,status:'在线作品',order},'works/'+work.id+'/index.html');
+  refreshScienceOrder.run(order,order,'works:'+work.id,order);
  }
  const shape=row=>row?{id:row.id,collection:row.collection,basePath:row.base_path,draft:JSON.parse(row.draft),published:row.published?JSON.parse(row.published):null,revision:row.revision,touched:!!row.touched,createdAt:row.created_at,updatedAt:row.updated_at}:null;
  function get(id){return shape(db.prepare('SELECT * FROM entries WHERE id=?').get(id));}
