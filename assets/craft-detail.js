@@ -187,6 +187,9 @@
   jump.firstChild.textContent = '浏览' + profile.archiveTitle + ' ';
 
   if (key === 'poetry' && Array.isArray(window.CHENEY_USER_POEMS)) item.works = window.CHENEY_USER_POEMS;
+  if (key === 'writing' && Array.isArray(window.CHENEY_USER_POEMS)) {
+    item.works = item.works.concat(window.CHENEY_USER_POEMS.filter(function (work) { return work.inWriting; }));
+  }
   var worksPanel = document.getElementById('craft-detail-works');
   if (!item.works.length) {
     var empty = document.createElement('div');
@@ -278,6 +281,7 @@
         var description = document.createElement('p');
         description.className = 'craft-work-description';
         description.textContent = work.description;
+        if (work.inWriting) description.style.whiteSpace = 'pre-line';
         card.appendChild(description);
       }
       if (work.audio) {

@@ -48,5 +48,11 @@ window.CHENEY_USER_POEMS = [
     "title": "未题 · 10",
     "category": "未题 · 原文诗稿",
     "description": "齐同两相物，盛与异器具。\n尔之混浊生，彼则透莹存。"
+  },
+  {
+    "title": "未题 · 11",
+    "category": "七言诗 · 原文诗稿",
+    "inWriting": true,
+    "description": "本冀枝叶以俊茂，竢时琼枝来淡雅。\n偏尔来时不逢春，叶落枝殀木萧疏。\n难奈秋冬迭代至，何伤吾树萎绝终。\n岂因枯槁怒秋日，却是瑟瑟寒身心。"
   }
 ];
