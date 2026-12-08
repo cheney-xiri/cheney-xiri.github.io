@@ -17,3 +17,6 @@
 .analytics-record ol {list-style:none;margin:.25rem 0;padding:0}
 .analytics-record li {display:flex;gap:.75rem;align-items:baseline;padding:.35rem 0}
 .analytics-record time {font-variant-numeric:tabular-nums}
+
+.analytics-panel [hidden]{display:none}
+.analytics-sync{font-size:.82rem;color:#495f54;font-variant-numeric:tabular-nums}
